@@ -1,23 +1,39 @@
-import logo from './logo.svg';
-import './App.css';
+import { useState } from "react";
 
 function App() {
+  const [todos, setTodos] = useState([]);
+
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleFetchTodos = () => {
+    setIsLoading(true);
+    fetch("https://jsonplaceholder.typicode.com/todos/", {
+      //methods
+      method: "GET", //bydefault fetch API GET req hi bhejta hai
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        setTodos(data);
+        setIsLoading(false);
+      }) //console.log(data));
+      //Fetch returns a promise, so .then mei lena hoga
+      .catch((err) => {
+        setIsLoading(false);
+        console.log(err);
+      });
+  };
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div>
+      <button onClick={handleFetchTodos}>Fetch Todos</button>
+      <h1>Todo Titles</h1>
+      {isLoading && <p>Loading...</p>}
+      {!isLoading && todos.length > 0 && (
+        <ul>
+          {todos.map((todo) => {
+            return <li key={todo.id}>{todo.title}</li>;
+          })}
+        </ul>
+      )}
     </div>
   );
 }
